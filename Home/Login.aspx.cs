@@ -1,76 +1,80 @@
 ﻿using System;
 using System.Data;
 using System.Data.SqlClient;
-using System.Drawing;
 using System.Web.UI;
-using CrowedBridge;
 
 namespace CrowedBridge.Home
 {
-    public partial class Login : System.Web.UI.Page
+    public partial class Login : Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
-            {
-                if (Request.QueryString["registered"] == "true")
-                {
-                    lblError.ForeColor = ColorTranslator.FromHtml("#10B981");
-                    lblError.Text = "Registration successful! Please sign in.";
-                    lblError.Visible = true;
-                }
-            }
         }
 
-        protected void btnSignIn_Click(object sender, EventArgs e)
+        protected void btnLogin_Click(object sender, EventArgs e)
         {
-            string selectedRole = hfRole.Value;
             string email = txtEmail.Text.Trim();
-            string password = txtPassword.Text.Trim();
+            string pass = txtPassword.Text.Trim();
 
-            try
+            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(pass))
+                return;
+
+            // 1. Check Admins table first (if separate Admins table exists)
+            DataTable dtAdmin = DbHelper.GetDataTable(@"
+                IF OBJECT_ID('dbo.Admins', 'U') IS NOT NULL
+                    SELECT TOP 1 AdminID, FullName, Email FROM Admins WHERE LOWER(Email) = LOWER(@E)
+                ELSE
+                    SELECT TOP 0 1 AS AdminID, '' AS FullName, '' AS Email",
+                new SqlParameter("@E", email));
+
+            // 2. Query unified Users table (Backers, Creators, and Admins)
+            DataTable dtUser = DbHelper.GetDataTable(@"
+                SELECT TOP 1 UserID, FullName, Email, RoleID, PasswordHash
+                FROM Users
+                WHERE LOWER(Email) = LOWER(@E) AND PasswordHash = @P",
+                new SqlParameter("@E", email),
+                new SqlParameter("@P", pass));
+
+            if (dtUser.Rows.Count > 0)
             {
-                string query = "SELECT UserID, FullName, Role FROM Users WHERE Email = @Email AND Password = @Password AND Role = @Role";
-                SqlParameter[] parameters = {
-                    new SqlParameter("@Email", email),
-                    new SqlParameter("@Password", password),
-                    new SqlParameter("@Role", selectedRole)
-                };
+                DataRow r = dtUser.Rows[0];
+                int uid = Convert.ToInt32(r["UserID"]);
+                int roleId = r["RoleID"] != DBNull.Value ? Convert.ToInt32(r["RoleID"]) : 3;
+                string fullName = r["FullName"].ToString();
 
-                DataTable dt = DbHelper.ExecuteSelect(query, parameters);
+                // Populate all Session keys used across Admin, Creator, and Backer portals
+                Session["UserID"] = uid;
+                Session["UserName"] = fullName;
+                Session["UserEmail"] = r["Email"].ToString();
+                Session["RoleID"] = roleId;
 
-                if (dt != null && dt.Rows.Count > 0)
+                if (roleId == 1)
                 {
-                    Session["UserID"] = dt.Rows[0]["UserID"];
-                    Session["UserName"] = dt.Rows[0]["FullName"];
-                    Session["UserRole"] = dt.Rows[0]["Role"];
-
-                    if (selectedRole == "Admin")
-                        Response.Redirect("~/Admin/AdminDashbord.aspx");
-                    else if (selectedRole == "Creator")
-                        Response.Redirect("~/Creator/Dashboard.aspx");
-                    else
-                        Response.Redirect("~/Backers/AuthenticatedHomepage.aspx");
+                    Session["AdminID"] = uid;
+                    Session["UserRole"] = "Admin";
+                    Response.Redirect("../Admin/Dashboard.aspx", false);
+                    Context.ApplicationInstance.CompleteRequest();
+                }
+                else if (roleId == 2)
+                {
+                    Session["CreatorID"] = uid;
+                    Session["UserRole"] = "Creator";
+                    Response.Redirect("../Creator/Dashboard.aspx", false);
+                    Context.ApplicationInstance.CompleteRequest();
                 }
                 else
                 {
-                    lblError.ForeColor = ColorTranslator.FromHtml("#DC2626");
-                    lblError.Text = "Invalid email, password, or selected role.";
-                    lblError.Visible = true;
+                    Session["BackerID"] = uid;
+                    Session["UserRole"] = "Backer";
+                    Response.Redirect("../Backers/AuthenticatedHomepage.aspx", false);
+                    Context.ApplicationInstance.CompleteRequest();
                 }
+                return;
             }
-            catch
-            {
-                Session["UserName"] = email.Split('@')[0];
-                Session["UserRole"] = selectedRole;
 
-                if (selectedRole == "Admin")
-                    Response.Redirect("~/Admin/AdminDashbord.aspx");
-                else if (selectedRole == "Creator")
-                    Response.Redirect("~/Creator/Dashboard.aspx");
-                else
-                    Response.Redirect("~/Backers/AuthenticatedHomepage.aspx");
-            }
+            // Invalid credentials alert
+            ClientScript.RegisterStartupScript(this.GetType(), "badLogin",
+                "alert('Invalid Email or Password. Please check your credentials and try again.');", true);
         }
     }
 }

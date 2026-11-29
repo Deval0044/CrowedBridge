@@ -24,31 +24,31 @@ namespace CrowedBridge.Backers
         protected global::System.Web.UI.HtmlControls.HtmlForm form1;
 
         /// <summary>
-        /// btnBack control.
+        /// imgUserAvatar control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton btnBack;
+        protected global::System.Web.UI.WebControls.Image imgUserAvatar;
 
         /// <summary>
-        /// lblFullName control.
+        /// lblProfileName control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblFullName;
+        protected global::System.Web.UI.WebControls.Label lblProfileName;
 
         /// <summary>
-        /// btnEditProfile control.
+        /// lblProfileBio control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnEditProfile;
+        protected global::System.Web.UI.WebControls.Label lblProfileBio;
 
         /// <summary>
         /// lblTotalPledges control.
@@ -69,39 +69,30 @@ namespace CrowedBridge.Backers
         protected global::System.Web.UI.WebControls.Label lblTotalContributed;
 
         /// <summary>
-        /// btnReceipt1 control.
+        /// txtSearchPledges control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton btnReceipt1;
+        protected global::System.Web.UI.WebControls.TextBox txtSearchPledges;
 
         /// <summary>
-        /// btnReceipt2 control.
+        /// btnSearchPledges control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton btnReceipt2;
+        protected global::System.Web.UI.WebControls.Button btnSearchPledges;
 
         /// <summary>
-        /// btnReceipt3 control.
+        /// gvHistory control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton btnReceipt3;
-
-        /// <summary>
-        /// btnReceipt4 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton btnReceipt4;
+        protected global::System.Web.UI.WebControls.GridView gvHistory;
     }
 }

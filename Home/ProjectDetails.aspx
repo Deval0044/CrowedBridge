@@ -1,228 +1,144 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="ProjectDetails.aspx.cs" Inherits="CrowedBridge.Home.ProjectDetails" %>
-
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
-    <title>Project Details - CrowdBridge</title>
+    <title>Project Details — CrowdBridge</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { background-color: #F8F8F6; color: #333333; min-height: 100vh; display: flex; flex-direction: column; }
-        
-        /* Top Navigation Navbar */
-        .navbar { background: #FFFFFF; border-bottom: 1px solid #EFEFEF; padding: 16px 48px; display: flex; justify-content: space-between; align-items: center; z-index: 20; position: relative; }
-        .nav-left { display: flex; align-items: center; gap: 32px; }
-        .brand-logo { font-size: 22px; font-weight: 800; color: #FA6400; text-decoration: none; }
-        .nav-link { color: #555555; text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.2s; }
-        .nav-link:hover { color: #FA6400; }
-        .nav-right { display: flex; align-items: center; gap: 16px; }
-        .btn-signin-nav { background: #FA6400; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 13px; padding: 10px 20px; border-radius: 8px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #FAF9F6; color: #18181B; }
+        .navbar { background: #FFFFFF; border-bottom: 1px solid #E4E4E7; padding: 16px 56px; display: flex; justify-content: space-between; align-items: center; }
+        .brand { font-size: 20px; font-weight: 800; color: #B45309; text-decoration: none; }
+        .nav-links a { margin-left: 24px; text-decoration: none; color: #3F3F46; font-size: 14px; font-weight: 600; }
+        .container { max-width: 1140px; margin: 32px auto; padding: 0 24px; }
+        .back-link { color: #B45309; font-weight: 700; text-decoration: none; font-size: 13px; display: inline-block; margin-bottom: 18px; }
+        .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: start; }
+        .hero-img { width: 100%; height: 360px; object-fit: cover; border-radius: 16px; border: 1px solid #E4E4E7; background: #FFF; }
+        .pledge-card { background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; padding: 28px; }
+        .cat-pill { display: inline-block; background: #FFF7ED; color: #FA6400; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; margin-bottom: 12px; }
+        .proj-title { font-size: 26px; font-weight: 800; line-height: 1.25; margin-bottom: 8px; }
+        .meta { font-size: 13px; color: #71717A; margin-bottom: 20px; }
+        .raised { font-size: 32px; font-weight: 800; color: #FA6400; }
+        .goal { font-size: 13px; color: #71717A; margin-bottom: 14px; }
+        .bar-bg { width: 100%; height: 10px; background: #F4F4F5; border-radius: 10px; overflow: hidden; margin-bottom: 18px; }
+        .bar-fill { height: 100%; background: #FA6400; border-radius: 10px; }
+        .btn-back-proj { display: block; width: 100%; text-align: center; background: #FA6400; color: #FFFFFF; text-decoration: none; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 15px; }
+        .btn-back-proj:hover { background: #E05A00; }
 
-        .container { max-width: 1140px; margin: 0 auto; padding: 32px 24px; width: 100%; flex-grow: 1; }
-        
-        /* Back Navigation Link */
-        .back-btn { background: transparent; border: none; color: #555555; font-size: 13px; font-weight: 600; text-decoration: none; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-        .back-btn:hover { color: #FA6400; }
-
-        /* Header Title & Creator Meta */
-        .project-title { font-size: 36px; font-weight: 800; color: #111111; letter-spacing: -0.5px; margin-bottom: 12px; }
-        
-        .creator-meta-row { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
-        .author-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
-        .author-name { font-size: 14px; font-weight: 700; color: #111111; display: flex; align-items: center; gap: 4px; }
-        .verified-check { color: #10B981; font-size: 14px; }
-        .location-badge { background: #EFEFEF; color: #555555; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; }
-
-        /* Main Layout Grid */
-        .main-layout { display: grid; grid-template-columns: 1fr 380px; gap: 32px; align-items: start; }
-        
-        /* Left Column Media Container */
-        .banner-container { position: relative; border-radius: 16px; overflow: hidden; height: 380px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); }
-        .banner-img { width: 100%; height: 100%; object-fit: cover; }
-        .funded-badge { position: absolute; top: 16px; left: 16px; background-color: #10B981; color: #FFFFFF; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-        .urgent-badge { position: absolute; top: 16px; left: 16px; background-color: #FA6400; color: #FFFFFF; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-
-        /* Tab Navigation Bar */
-        .content-tabs { display: flex; gap: 28px; border-bottom: 1px solid #E5E7EB; margin-top: 32px; margin-bottom: 24px; }
-        .tab-item { font-size: 14px; font-weight: 700; color: #666666; text-decoration: none; padding-bottom: 12px; position: relative; cursor: pointer; }
-        .tab-item.active { color: #111111; }
-        .tab-item.active::after { content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: #FA6400; }
-
-        /* Detail Cards */
-        .details-card { background: #FFFFFF; border: 1px solid #EFEFEF; border-radius: 16px; padding: 32px; margin-bottom: 24px; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.02); }
-        .about-text { font-size: 14px; line-height: 1.7; color: #444444; margin-bottom: 16px; }
-
-        /* Impact Metric Grid */
-        .impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .impact-card { background: #FFFFFF; border: 1px solid #EFEFEF; border-radius: 16px; padding: 24px; text-align: center; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.02); }
-        .impact-icon { font-size: 20px; margin-bottom: 8px; color: #FA6400; }
-        .impact-value { font-size: 24px; font-weight: 800; color: #111111; margin-bottom: 2px; }
-        .impact-label { font-size: 11px; font-weight: 600; color: #777777; text-transform: uppercase; }
-
-        /* Right Sidebar Summary Card */
-        .funding-summary-card { background: #FFFFFF; border: 1px solid #EFEFEF; border-radius: 16px; padding: 32px; box-shadow: 0 4px 16px rgba(0,0,0,0.03); margin-bottom: 32px; }
-        .amount-raised { font-size: 32px; font-weight: 800; color: #FA6400; margin-bottom: 4px; }
-        .goal-label { font-size: 13px; color: #666666; margin-bottom: 20px; font-weight: 500; }
-        
-        .progress-bar-bg { background: #E5E7EB; height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 24px; width: 100%; }
-        .progress-bar-fill { height: 100%; background: #FA6400; border-radius: 4px; }
-        .progress-bar-fill.funded { background: #10B981; }
-
-        .stats-row { display: flex; gap: 48px; margin-bottom: 24px; }
-        .stat-value { font-size: 22px; font-weight: 800; color: #111111; }
-        .stat-label { font-size: 12px; color: #777777; font-weight: 500; }
-        
-        .btn-back-project { width: 100%; background: #FA6400; color: #FFFFFF; border: none; padding: 16px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
-        .btn-back-project:hover { background: #E05800; }
-
-        /* Reward Tiers Sidebar Cards */
-        .tiers-heading { font-size: 18px; font-weight: 800; color: #111111; margin-bottom: 16px; }
-        
-        .reward-tier-card { background: #FFFFFF; border: 1px solid #EFEFEF; border-radius: 12px; padding: 20px; margin-bottom: 16px; position: relative; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.02); }
-        .tier-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #F3F4F6; padding-bottom: 8px; }
-        .tier-title { font-size: 13px; font-weight: 700; color: #333333; }
-        .tier-amount { font-size: 18px; font-weight: 800; color: #FA6400; }
-        .tier-desc { font-size: 12px; color: #666666; line-height: 1.5; }
-        
-        .popular-badge { position: absolute; top: -10px; right: 16px; background: #FA6400; color: #FFFFFF; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; }
-
-        /* Site Footer */
-        .site-footer { background: #FFFFFF; border-top: 1px solid #EFEFEF; padding: 32px 48px; display: flex; justify-content: space-between; align-items: center; margin-top: 48px; }
-        .brand-name { font-size: 18px; font-weight: 800; color: #FA6400; margin-bottom: 4px; }
-        .copyright { font-size: 12px; color: #666666; }
-        .footer-links { display: flex; gap: 24px; }
-        .footer-link { text-decoration: none; color: #555555; font-size: 13px; font-weight: 500; }
+        /* Tabs */
+        .tab-bar { display: flex; gap: 32px; border-bottom: 1px solid #E4E4E7; margin: 32px 0 20px; }
+        .tab-btn { background: none; border: none; border-bottom: 3px solid transparent; padding: 12px 2px; font-size: 15px; font-weight: 700; color: #71717A; cursor: pointer; }
+        .tab-btn.active { color: #18181B; border-bottom-color: #FA6400; }
+        .tab-panel { background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; padding: 28px; }
+        .budget-row { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #F4F4F5; font-size: 14px; }
+        .timeline-item { border-left: 3px solid #FA6400; padding-left: 16px; margin-bottom: 18px; }
+        .comment-item { padding: 14px 0; border-bottom: 1px solid #F4F4F5; }
     </style>
+    <script>
+        function switchTab(tabId, btn) {
+            var panels = document.querySelectorAll('.tab-panel');
+            for (var i = 0; i < panels.length; i++) panels[i].style.display = 'none';
+
+            var tabs = document.querySelectorAll('.tab-btn');
+            for (var j = 0; j < tabs.length; j++) tabs[j].classList.remove('active');
+
+            document.getElementById(tabId).style.display = 'block';
+            btn.classList.add('active');
+        }
+    </script>
 </head>
 <body>
     <form id="form1" runat="server">
-        <!-- Top Navbar -->
-        <nav class="navbar">
-            <div class="nav-left">
-                <a href="../Default.aspx" class="brand-logo">CrowdBridge</a>
-                <a href="ProjectSearch.aspx" class="nav-link">Explore Projects</a>
-            </div>
-            <div class="nav-right">
-                <asp:HyperLink ID="hlSignIn" runat="server" NavigateUrl="~/Home/Login.aspx" CssClass="btn-signin-nav">Sign In</asp:HyperLink>
-            </div>
-        </nav>
-
-        <div class="container">
-            <a href="ProjectSearch.aspx" class="back-btn">&larr; Back to Search Projects</a>
-
-            <!-- Header Title and Creator Meta -->
-            <div class="project-header">
-                <h1 class="project-title"><asp:Label ID="lblTitle" runat="server"></asp:Label></h1>
-                <div class="creator-meta-row">
-                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" class="author-avatar" alt="Author Avatar" />
-                    <span class="author-name"><asp:Label ID="lblCreatorName" runat="server" Text="Ananya Sharma"></asp:Label> <span class="verified-check">✓</span></span>
-                    <span class="location-badge">📍 <asp:Label ID="lblCity" runat="server"></asp:Label>, India</span>
-                </div>
-            </div>
-
-            <!-- Main Grid Layout -->
-            <div class="main-layout">
-                <!-- Left Column -->
-                <div class="left-col">
-                    <div class="banner-container">
-                        <asp:Image ID="imgBanner" runat="server" CssClass="banner-img" />
-                        <asp:Label ID="lblBadge" runat="server" CssClass="funded-badge"></asp:Label>
-                    </div>
-
-                    <!-- Navigation Tabs -->
-                    <div class="content-tabs">
-                        <span class="tab-item active">About Project</span>
-                        <span class="tab-item">Budget Breakup</span>
-                        <span class="tab-item">Updates & Timeline</span>
-                        <span class="tab-item">Backer Community</span>
-                    </div>
-
-                    <!-- Story Paragraphs -->
-                    <div class="details-card">
-                        <p class="about-text"><asp:Label ID="lblDescription" runat="server"></asp:Label></p>
-                        <p class="about-text">By supporting this initiative on CrowdBridge, you are directly contributing to vetted field expansion, local employment generation, and sustainable community advancement. Track live progress directly through our backer dashboard.</p>
-                    </div>
-
-                    <!-- Dynamic Impact Metrics -->
-                    <div class="impact-grid">
-                        <div class="impact-card">
-                            <div class="impact-icon">🌱</div>
-                            <div class="impact-value"><asp:Label ID="lblMetric1Val" runat="server" Text="5,000 kg"></asp:Label></div>
-                            <div class="impact-label"><asp:Label ID="lblMetric1Lbl" runat="server" Text="Yield per year"></asp:Label></div>
-                        </div>
-                        <div class="impact-card">
-                            <div class="impact-icon">💼</div>
-                            <div class="impact-value"><asp:Label ID="lblMetric2Val" runat="server" Text="12"></asp:Label></div>
-                            <div class="impact-label"><asp:Label ID="lblMetric2Lbl" runat="server" Text="Jobs created"></asp:Label></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Sidebar Column -->
-                <div class="right-col">
-                    <div class="funding-summary-card">
-                        <div class="amount-raised">&#x20B9;<asp:Label ID="lblRaised" runat="server"></asp:Label></div>
-                        <div class="goal-label">Raised of &#x20B9;<asp:Label ID="lblGoal" runat="server"></asp:Label> goal</div>
-
-                        <div class="progress-bar-bg">
-                            <asp:Panel ID="pnlProgress" runat="server" CssClass="progress-bar-fill"></asp:Panel>
-                        </div>
-
-                        <div class="stats-row">
-                            <div>
-                                <div class="stat-value"><asp:Label ID="lblBackersCount" runat="server" Text="142"></asp:Label></div>
-                                <div class="stat-label">Backers</div>
-                            </div>
-                            <div>
-                                <div class="stat-value"><asp:Label ID="lblDaysLeft" runat="server"></asp:Label></div>
-                                <div class="stat-label">Days Left</div>
-                            </div>
-                        </div>
-
-                        <asp:Button ID="btnBackProject" runat="server" Text="Back This Project Now" CssClass="btn-back-project" OnClick="btnBackProject_Click" />
-                    </div>
-
-                    <!-- Interactive Reward Tiers Section -->
-                    <h3 class="tiers-heading">Interactive Reward Tiers</h3>
-
-                    <div class="reward-tier-card">
-                        <div class="tier-header">
-                            <span class="tier-title">Supporter Tier</span>
-                            <span class="tier-amount">&#x20B9;500</span>
-                        </div>
-                        <p class="tier-desc">Digital Supporter Certificate + Wall of Fame Recognition</p>
-                    </div>
-
-                    <div class="reward-tier-card">
-                        <div class="tier-header">
-                            <span class="tier-title">Pioneer Tier</span>
-                            <span class="tier-amount">&#x20B9;2,500</span>
-                        </div>
-                        <p class="tier-desc">Early Access Field Kit + Monthly Progress Updates & Newsletter</p>
-                    </div>
-
-                    <div class="reward-tier-card">
-                        <span class="popular-badge">Popular</span>
-                        <div class="tier-header">
-                            <span class="tier-title">Sponsor Tier</span>
-                            <span class="tier-amount">&#x20B9;10,000</span>
-                        </div>
-                        <p class="tier-desc">1 Starter Innovation Kit + VIP On-Site Tour & Founder Session</p>
-                    </div>
-                </div>
+        <div class="navbar">
+            <a href="../Default.aspx" class="brand">CrowdBridge</a>
+            <div class="nav-links">
+                <a href="ProjectSearch.aspx">Explore Projects</a>
+                <a href="LearnMore.aspx">Learn More</a>
+                <a href="Login.aspx">Sign In</a>
             </div>
         </div>
 
-        <!-- Footer -->
-        <footer class="site-footer">
-            <div>
-                <div class="brand-name">CrowdBridge</div>
-                <div class="copyright">&copy; 2026 CrowdBridge India. Empowering communities together.</div>
+        <div class="container">
+            <a href="ProjectSearch.aspx" class="back-link">&larr; Back to All Campaigns</a>
+
+            <div class="hero-grid">
+                <asp:Image ID="imgBanner" runat="server" CssClass="hero-img" ImageUrl="../Images/1.jpg" />
+
+                <div class="pledge-card">
+                    <span class="cat-pill"><asp:Label ID="lblCategory" runat="server" Text="Agriculture"></asp:Label></span>
+                    <h1 class="proj-title"><asp:Label ID="lblTitle" runat="server" Text="Smart Urban Farming Hub"></asp:Label></h1>
+                    <div class="meta">
+                        By <strong><asp:Label ID="lblCreator" runat="server" Text="Ravi Kumar"></asp:Label></strong> &bull;
+                        &#128205; <asp:Label ID="lblLocation" runat="server" Text="Mumbai"></asp:Label>
+                    </div>
+
+                    <div class="raised">&#x20B9;<asp:Label ID="lblRaised" runat="server" Text="0"></asp:Label></div>
+                    <div class="goal">raised of &#x20B9;<asp:Label ID="lblTarget" runat="server" Text="0"></asp:Label> goal (<asp:Label ID="lblPercent" runat="server" Text="0"></asp:Label>%)</div>
+
+                    <div class="bar-bg">
+                        <div id="divProgress" runat="server" class="bar-fill" style="width: 65%;"></div>
+                    </div>
+
+                    <asp:HyperLink ID="lnkBackProject" runat="server" CssClass="btn-back-proj" Text="Back This Project &rarr;"></asp:HyperLink>
+                </div>
             </div>
-            <div class="footer-links">
-                <a href="../Support.aspx" class="footer-link">Support</a>
-                <a href="../About.aspx" class="footer-link">About Us</a>
+
+            <!-- Interactive 4-Tab Bar -->
+            <div class="tab-bar">
+                <button type="button" class="tab-btn active" onclick="switchTab('tabAbout', this)">About Project</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tabBudget', this)">Budget Breakup</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tabUpdates', this)">Updates &amp; Timeline</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tabCommunity', this)">Backer Community</button>
             </div>
-        </footer>
+
+            <!-- Tab 1: About Project -->
+            <div id="tabAbout" class="tab-panel" style="display:block;">
+                <h3 style="font-size:18px; margin-bottom:12px;">Campaign Story &amp; Impact</h3>
+                <p style="line-height:1.7; color:#3F3F46; font-size:15px;">
+                    <asp:Label ID="lblDescription" runat="server"></asp:Label>
+                </p>
+            </div>
+
+            <!-- Tab 2: Budget Breakup -->
+            <div id="tabBudget" class="tab-panel" style="display:none;">
+                <h3 style="font-size:18px; margin-bottom:14px;">Transparent Fund Allocation</h3>
+                <div class="budget-row"><span>Equipment, Hardware &amp; Raw Materials (50%)</span><strong>&#x20B9;<asp:Label ID="lblB1" runat="server" Text="0"></asp:Label></strong></div>
+                <div class="budget-row"><span>Field Installation &amp; Local Workforce (25%)</span><strong>&#x20B9;<asp:Label ID="lblB2" runat="server" Text="0"></asp:Label></strong></div>
+                <div class="budget-row"><span>Community Training &amp; Maintenance (15%)</span><strong>&#x20B9;<asp:Label ID="lblB3" runat="server" Text="0"></asp:Label></strong></div>
+                <div class="budget-row" style="border:none;"><span>CrowdBridge Platform &amp; Audit Fee (10%)</span><strong>&#x20B9;<asp:Label ID="lblB4" runat="server" Text="0"></asp:Label></strong></div>
+            </div>
+
+            <!-- Tab 3: Updates & Timeline -->
+            <div id="tabUpdates" class="tab-panel" style="display:none;">
+                <h3 style="font-size:18px; margin-bottom:16px;">Execution Roadmap &amp; Milestones</h3>
+                <div class="timeline-item">
+                    <div style="font-size:12px; color:#FA6400; font-weight:700;">Milestone 1 &bull; Completed</div>
+                    <strong>Community Feasibility &amp; Vendor Onboarding</strong>
+                    <p style="font-size:13px; color:#52525B; margin-top:4px;">Verified local beneficiaries and locked supplier quotes for equipment delivery.</p>
+                </div>
+                <div class="timeline-item">
+                    <div style="font-size:12px; color:#059669; font-weight:700;">Milestone 2 &bull; In Progress</div>
+                    <strong>On-Site Installation &amp; Quality Testing</strong>
+                    <p style="font-size:13px; color:#52525B; margin-top:4px;">First batch of units assembled and undergoing field testing prior to handover.</p>
+                </div>
+            </div>
+
+            <!-- Tab 4: Backer Community -->
+            <div id="tabCommunity" class="tab-panel" style="display:none;">
+                <h3 style="font-size:18px; margin-bottom:14px;">Backer Community (<asp:Label ID="lblCommentCount" runat="server" Text="0"></asp:Label>)</h3>
+                <div style="display:flex; gap:10px; margin-bottom:20px;">
+                    <asp:TextBox ID="txtNewComment" runat="server" placeholder="Share feedback or support for this campaign..." style="flex:1; padding:11px 14px; border:1px solid #D4D4D8; border-radius:8px; font-size:14px;"></asp:TextBox>
+                    <asp:Button ID="btnPostComment" runat="server" Text="Post Comment" OnClick="btnPostComment_Click" style="background:#FA6400; color:#FFF; border:none; padding:11px 20px; border-radius:8px; font-weight:700; cursor:pointer;" />
+                </div>
+                <asp:Repeater ID="rptComments" runat="server">
+                    <ItemTemplate>
+                        <div class="comment-item">
+                            <strong style="font-size:14px;"><%# Eval("FullName") %></strong>
+                            <p style="font-size:13px; color:#3F3F46; margin-top:4px;"><%# Eval("CommentText") %></p>
+                        </div>
+                    </ItemTemplate>
+                </asp:Repeater>
+            </div>
+        </div>
     </form>
 </body>
 </html>

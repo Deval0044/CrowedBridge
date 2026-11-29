@@ -81,20 +81,24 @@
     </Content>
     <Content Include="Backers\AuthenticatedHomepage.aspx" />
     <Content Include="Backers\BackerLogin.aspx" />
+    <Content Include="Backers\DownloadReceipt.aspx" />
+    <Content Include="Backers\EditProfile.aspx" />
     <Content Include="Backers\Impact.aspx" />
     <Content Include="Backers\PledgeModal.aspx" />
     <Content Include="Backers\PledgeSuccess.aspx" />
     <Content Include="Backers\ProjectDetails.aspx" />
     <Content Include="Backers\SmartIrrigationSensors.aspx" />
+    <Content Include="Backers\StartProject.aspx" />
     <Content Include="Backers\UserProfile.aspx" />
     <Content Include="Creator\BuildReward.aspx" />
+    <Content Include="Creator\CreateCampaign.aspx" />
     <Content Include="Creator\Dashboard.aspx" />
+    <Content Include="Creator\EditCampaign.aspx" />
     <Content Include="Creator\Login.aspx" />
     <Content Include="Creator\NewCampaning.aspx" />
-    <Content Include="Creator\Payout.aspx" />
+    <Content Include="Creator\Payouts.aspx" />
     <Content Include="Creator\PledgesReceived.aspx" />
     <Content Include="Default.aspx" />
-    <Content Include="Home\Default.aspx" />
     <Content Include="Home\LearnMore.aspx" />
     <Content Include="Home\Login.aspx" />
     <Content Include="Home\LoginHome.aspx" />
@@ -165,7 +169,43 @@
     <Compile Include="Admin\UserDirectory.aspx.designer.cs">
       <DependentUpon>UserDirectory.aspx</DependentUpon>
     </Compile>
-    <Compile Include="App_Code\DbHelper.cs" />
+    <Compile Include="Backers\DownloadReceipt.aspx.cs">
+      <DependentUpon>DownloadReceipt.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Backers\DownloadReceipt.aspx.designer.cs">
+      <DependentUpon>DownloadReceipt.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Backers\EditProfile.aspx.cs">
+      <DependentUpon>EditProfile.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Backers\EditProfile.aspx.designer.cs">
+      <DependentUpon>EditProfile.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Backers\StartProject.aspx.cs">
+      <DependentUpon>StartProject.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Backers\StartProject.aspx.designer.cs">
+      <DependentUpon>StartProject.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Creator\CreateCampaign.aspx.cs">
+      <DependentUpon>CreateCampaign.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Creator\CreateCampaign.aspx.designer.cs">
+      <DependentUpon>CreateCampaign.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Creator\EditCampaign.aspx.cs">
+      <DependentUpon>EditCampaign.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Creator\EditCampaign.aspx.designer.cs">
+      <DependentUpon>EditCampaign.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Models\CrowdBridgeModels.cs" />
+    <Compile Include="Models\DbHelper.cs" />
     <Compile Include="Backers\AuthenticatedHomepage.aspx.cs">
       <DependentUpon>AuthenticatedHomepage.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -250,12 +290,12 @@
     <Compile Include="Creator\NewCampaning.aspx.designer.cs">
       <DependentUpon>NewCampaning.aspx</DependentUpon>
     </Compile>
-    <Compile Include="Creator\Payout.aspx.cs">
-      <DependentUpon>Payout.aspx</DependentUpon>
+    <Compile Include="Creator\Payouts.aspx.cs">
+      <DependentUpon>Payouts.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="Creator\Payout.aspx.designer.cs">
-      <DependentUpon>Payout.aspx</DependentUpon>
+    <Compile Include="Creator\Payouts.aspx.designer.cs">
+      <DependentUpon>Payouts.aspx</DependentUpon>
     </Compile>
     <Compile Include="Creator\PledgesReceived.aspx.cs">
       <DependentUpon>PledgesReceived.aspx</DependentUpon>
@@ -267,13 +307,6 @@
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Home\Default.aspx.cs">
-      <DependentUpon>Default.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Home\Default.aspx.designer.cs">
-      <DependentUpon>Default.aspx</DependentUpon>
     </Compile>
     <Compile Include="Home\LearnMore.aspx.cs">
       <DependentUpon>LearnMore.aspx</DependentUpon>

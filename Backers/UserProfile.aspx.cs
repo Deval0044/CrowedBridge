@@ -1,6 +1,7 @@
 ﻿using System;
+using System.Data;
+using System.Data.SqlClient;
 using System.Web.UI;
-using System.Web.UI.WebControls;
 
 namespace CrowedBridge.Backers
 {
@@ -10,33 +11,62 @@ namespace CrowedBridge.Backers
         {
             if (!IsPostBack)
             {
-                if (Session["UserName"] != null && !string.IsNullOrWhiteSpace(Session["UserName"].ToString()))
-                {
-                    lblFullName.Text = Session["UserName"].ToString();
-                }
-                else
-                {
-                    lblFullName.Text = "Rahul Verma";
-                }
+                EnsureProfileColumns();
+                LoadProfileAndHistory("");
             }
         }
 
-        // Fixes error CS1061 for line 340
-        protected void btnBack_Click(object sender, EventArgs e)
+        private void EnsureProfileColumns()
         {
-            Response.Redirect("~/Backers/AuthenticatedHomepage.aspx");
+            DbHelper.ExecuteNonQuery(@"
+                IF COL_LENGTH('Users', 'AvatarUrl') IS NULL
+                    ALTER TABLE Users ADD AvatarUrl NVARCHAR(250) NULL;
+                IF COL_LENGTH('Users', 'Bio') IS NULL
+                    ALTER TABLE Users ADD Bio NVARCHAR(250) NULL;");
         }
 
-        protected void btnEditProfile_Click(object sender, EventArgs e)
+        private void LoadProfileAndHistory(string search)
         {
-            Response.Redirect("~/Backers/EditProfile.aspx");
+            int uid = Session["UserID"] != null ? Convert.ToInt32(Session["UserID"]) : 1;
+
+            DataTable dtUser = DbHelper.GetDataTable("SELECT FullName, Bio, AvatarUrl FROM Users WHERE UserID = @ID",
+                new SqlParameter("@ID", uid));
+
+            if (dtUser.Rows.Count > 0)
+            {
+                lblProfileName.Text = dtUser.Rows[0]["FullName"].ToString();
+                lblProfileBio.Text = dtUser.Rows[0]["Bio"] != DBNull.Value && !string.IsNullOrEmpty(dtUser.Rows[0]["Bio"].ToString())
+                    ? dtUser.Rows[0]["Bio"].ToString()
+                    : "Philanthropist & Community Supporter";
+
+                if (dtUser.Rows[0]["AvatarUrl"] != DBNull.Value && !string.IsNullOrEmpty(dtUser.Rows[0]["AvatarUrl"].ToString()))
+                    imgUserAvatar.ImageUrl = "../" + dtUser.Rows[0]["AvatarUrl"].ToString().TrimStart('/');
+            }
+
+            DataTable dtHistory = DbHelper.GetDataTable(@"
+                SELECT c.ContributionID, c.Amount, c.ContributionDate,
+                       ISNULL(p.Title, 'Community Project') AS ProjectTitle,
+                       ISNULL(p.ImageUrl, 'Images/1.jpg') AS ImageUrl
+                FROM Contributions c
+                LEFT JOIN Projects p ON c.ProjectID = p.ProjectID
+                WHERE c.UserID = @UID AND ISNULL(p.Title, '') LIKE @Q
+                ORDER BY c.ContributionID DESC",
+                new SqlParameter("@UID", uid),
+                new SqlParameter("@Q", "%" + search + "%"));
+
+            decimal total = 0;
+            foreach (DataRow r in dtHistory.Rows) total += Convert.ToDecimal(r["Amount"]);
+
+            lblTotalPledges.Text = dtHistory.Rows.Count.ToString();
+            lblTotalContributed.Text = total.ToString("N0");
+
+            gvHistory.DataSource = dtHistory;
+            gvHistory.DataBind();
         }
 
-        protected void btnReceipt_Click(object sender, EventArgs e)
+        protected void btnSearchPledges_Click(object sender, EventArgs e)
         {
-            LinkButton btn = (LinkButton)sender;
-            string contributionId = btn.CommandArgument;
-            Response.Redirect($"~/Backers/DownloadReceipt.aspx?id={contributionId}");
+            LoadProfileAndHistory(txtSearchPledges.Text.Trim());
         }
     }
 }

@@ -1,284 +1,213 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="AuthenticatedHomepage.aspx.cs" Inherits="CrowedBridge.Backers.AuthenticatedHomepage" %>
-
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
-    <title>CrowdBridge - Explore Backer Dashboard</title>
+    <title>CrowdBridge — Explore Backer Portal</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { background-color: #F8F8F6; color: #333333; min-height: 100vh; display: flex; flex-direction: column; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #FAF9F6; color: #18181B; }
 
-        /* Top Navigation Header */
-        .navbar { background-color: #FFFFFF; border-bottom: 1px solid #EAEAEA; padding: 12px 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-        .nav-left { display: flex; align-items: center; gap: 20px; }
-        .brand-logo { font-size: 22px; font-weight: 800; color: #FA6400; text-decoration: none; letter-spacing: -0.5px; }
-        
-        .search-container { position: relative; }
-        .search-input { background-color: #F3F4F6; border: 1px solid transparent; border-radius: 20px; padding: 8px 16px 8px 36px; font-size: 13px; width: 220px; outline: none; transition: all 0.2s; }
-        .search-input:focus { background-color: #FFFFFF; border-color: #FA6400; }
-        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; }
+        /* Top Navbar */
+        .navbar { background: #FFFFFF; border-bottom: 1px solid #E4E4E7; padding: 14px 48px; display: flex; justify-content: space-between; align-items: center; gap: 18px; position: sticky; top: 0; z-index: 100; }
+        .nav-left { display: flex; align-items: center; gap: 22px; }
+        .brand { font-size: 22px; font-weight: 800; color: #FA6400; text-decoration: none; }
+        .search-box { display: flex; align-items: center; background: #F4F4F5; border-radius: 20px; padding: 4px 12px; width: 270px; }
+        .search-inp { border: none; background: transparent; padding: 6px 8px; font-size: 13px; width: 100%; outline: none; }
+        .search-btn { border: none; background: none; color: #71717A; font-weight: 700; cursor: pointer; font-size: 12px; }
 
-        .nav-center { display: flex; align-items: center; gap: 24px; font-size: 13px; font-weight: 600; }
-        .nav-link { text-decoration: none; color: #4B5563; }
-        .nav-link.active { color: #111827; font-weight: 700; border-bottom: 2px solid #FA6400; padding-bottom: 2px; }
-
-        .location-badge { display: inline-flex; align-items: center; gap: 5px; background: #F3F4F6; padding: 5px 12px; border-radius: 16px; color: #4B5563; font-size: 12px; font-weight: 500; }
+        .nav-center { display: flex; align-items: center; gap: 24px; font-size: 14px; font-weight: 600; }
+        .nav-center a { text-decoration: none; color: #52525B; }
+        .nav-center a.active { color: #18181B; font-weight: 800; border-bottom: 2px solid #FA6400; padding-bottom: 4px; }
+        .loc-pill { font-size: 13px; color: #52525B; display: flex; align-items: center; gap: 6px; }
 
         .nav-right { display: flex; align-items: center; gap: 16px; }
-        .btn-start-project { background-color: #FA6400; color: #FFFFFF; border: none; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-start { background: #FA6400; color: #FFFFFF; text-decoration: none; padding: 9px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; display: inline-block; cursor: pointer; }
+        .btn-start:hover { background: #E05A00; }
+        .profile-link { display: flex; align-items: center; gap: 8px; text-decoration: none; color: #18181B; font-size: 13px; font-weight: 700; }
+        .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background: #FFEDD5; color: #C2410C; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; }
+        .btn-logout {
+            background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA;
+            padding: 7px 14px; border-radius: 20px; font-size: 12px;
+            font-weight: 700; text-decoration: none; cursor: pointer;
+        }
+        .btn-logout:hover { background: #DC2626; color: #FFFFFF; }
 
-        .icon-badge-wrap { position: relative; display: inline-flex; align-items: center; }
-        .notification-badge { position: absolute; top: -2px; right: -2px; background-color: #FA6400; color: #FFFFFF; font-size: 9px; font-weight: 700; width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid #FFFFFF; }
-        .icon-btn { background: none; border: none; cursor: pointer; color: #4B5563; padding: 6px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background-color 0.2s; }
-        .icon-btn:hover { background-color: #F3F4F6; color: #111827; }
+        /* Container */
+        .container { max-width: 1180px; margin: 28px auto; padding: 0 24px; }
 
-        .user-profile { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #111827; text-decoration: none; }
-        .profile-img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+        /* Welcome Hero Banner (Auto-hides after 5 seconds) */
+        .welcome-card {
+            background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 18px;
+            padding: 28px 34px; display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 24px;
+            transition: opacity 0.6s ease, max-height 0.6s ease, margin 0.6s ease, padding 0.6s ease;
+            overflow: hidden; max-height: 220px;
+        }
+        .welcome-card.hide-banner {
+            opacity: 0; max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; border-width: 0;
+        }
+        .welcome-title { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+        .welcome-sub { font-size: 14px; color: #71717A; }
 
-        /* Main Container */
-        .container { max-width: 1120px; margin: 0 auto; padding: 32px 24px 60px 24px; width: 100%; flex: 1; }
+        /* Persistent Quick Filter Bar */
+        .filter-strip { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+        .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .chip { background: #FFFFFF; color: #3F3F46; border: 1px solid #E4E4E7; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .chip:hover { background: #F4F4F5; }
+        .chip.active { background: #FA6400; color: #FFFFFF; border-color: #FA6400; }
+        .chip-local { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .chip-local.active { background: #FA6400; color: #FFFFFF; border-color: #FA6400; }
 
-        /* Welcome Banner Card */
-        .welcome-card { background-color: #FFFFFF; border-radius: 12px; padding: 28px 32px; border: 1px solid #EFEFEF; display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 36px; box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.015); }
-        .welcome-text h1 { font-size: 24px; font-weight: 800; color: #111827; margin-bottom: 8px; }
-        .welcome-text p { font-size: 13px; color: #6B7280; }
+        /* Section Headers */
+        .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .sec-title { font-size: 19px; font-weight: 800; }
+        .view-all { color: #FA6400; text-decoration: none; font-size: 13px; font-weight: 700; background: none; border: none; cursor: pointer; }
 
-        .pill-group { display: flex; gap: 8px; flex-wrap: wrap; max-width: 480px; justify-content: flex-end; }
-        .pill { background: #F3F4F6; color: #4B5563; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 16px; border: none; cursor: pointer; }
-        .pill.active { background: #FFEDD5; color: #C2410C; font-weight: 600; }
+        /* Supported Projects 2-Column Row */
+        .sup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-bottom: 36px; }
+        .sup-card { background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; padding: 18px; display: flex; gap: 18px; align-items: center; }
+        .sup-img { width: 135px; height: 105px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: #F4F4F5; }
+        .sup-body { flex: 1; }
+        .sup-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+        .sup-title { font-size: 16px; font-weight: 800; }
+        .badge-green { background: #ECFDF5; color: #059669; padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .sup-status { font-size: 12px; color: #71717A; margin-bottom: 10px; }
+        .bar-bg { width: 100%; height: 7px; background: #F4F4F5; border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+        .bar-fill { height: 100%; background: #FA6400; border-radius: 10px; }
+        .btn-update { display: block; width: 100%; text-align: center; padding: 8px; border: 1px solid #E4E4E7; border-radius: 9px; text-decoration: none; color: #18181B; font-size: 12px; font-weight: 700; }
+        .btn-update:hover { background: #FAF9F6; }
 
-        /* Section Header */
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        .section-title { font-size: 18px; font-weight: 700; color: #111827; }
-        .view-all-link { font-size: 12px; font-weight: 600; color: #FA6400; text-decoration: none; }
-
-        /* Supported Projects Grid */
-        .supported-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px; }
-        .supported-card { background: #FFFFFF; border-radius: 12px; border: 1px solid #EFEFEF; padding: 16px; display: flex; gap: 16px; align-items: center; }
-        .supported-img { width: 130px; height: 95px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background-color: #E5E7EB; }
-        .supported-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; height: 95px; }
-
-        .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
-        .card-title-text { font-size: 14px; font-weight: 700; color: #111827; }
-        .badge-funded { background: #ECFDF5; color: #059669; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
-        .badge-normal { background: #F3F4F6; color: #4B5563; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
-
-        .card-status-text { font-size: 12px; color: #6B7280; margin-top: 4px; }
-        .status-urgent { color: #DC2626; font-weight: 600; }
-
-        .progress-bar-bg { background: #E5E7EB; height: 6px; border-radius: 3px; width: 100%; margin: 8px 0; overflow: hidden; }
-        .progress-bar-fill { background: #FA6400; height: 100%; border-radius: 3px; }
-
-        .btn-update-action { background: #FFFFFF; border: 1px solid #E5E7EB; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #374151; cursor: pointer; width: 100%; text-align: center; text-decoration: none; display: block; }
-        .btn-update-action:hover { background-color: #F9FAFB; }
-
-        /* Recommended Grid */
-        .recommended-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 48px; }
-        .campaign-card { background: #FFFFFF; border-radius: 12px; border: 1px solid #EFEFEF; overflow: hidden; display: flex; flex-direction: column; }
-        .campaign-img { width: 100%; height: 150px; object-fit: cover; background-color: #E5E7EB; }
-        .campaign-content { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .campaign-meta { font-size: 11px; font-weight: 700; color: #FA6400; letter-spacing: 0.5px; margin-bottom: 6px; }
-        .campaign-title-text { font-size: 14px; font-weight: 700; color: #111827; margin-bottom: 12px; }
-        .campaign-raised { font-size: 11px; color: #6B7280; margin-top: 6px; margin-bottom: 12px; }
-
-        .btn-view-details { background: #FFFFFF; border: 1px solid #E5E7EB; padding: 8px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #374151; cursor: pointer; width: 100%; text-align: center; text-decoration: none; display: block; }
-        .btn-view-details:hover { background-color: #FA6400; color: #FFFFFF; border-color: #FA6400; }
-
-        /* Impact Section */
-        .impact-section { background: #FFFFFF; border-radius: 12px; border: 1px solid #EFEFEF; padding: 36px 24px; text-align: center; }
-        .impact-title { font-size: 20px; font-weight: 700; color: #111827; margin-bottom: 32px; }
-        .impact-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-        .stat-value { font-size: 26px; font-weight: 800; color: #111827; margin-bottom: 4px; }
-        .stat-label { font-size: 11px; font-weight: 700; color: #9CA3AF; letter-spacing: 0.5px; text-transform: uppercase; }
-
-        /* Footer */
-        .footer { background: #FFFFFF; border-top: 1px solid #EAEAEA; padding: 20px 64px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6B7280; margin-top: auto; }
-        .footer-brand { font-weight: 700; color: #111827; font-size: 13px; }
-        .footer-links { display: flex; gap: 20px; }
-        .footer-link { color: #6B7280; text-decoration: none; }
-        .footer-link:hover { color: #FA6400; }
+        /* Recommended Campaigns 3-Column Grid */
+        .rec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-bottom: 48px; }
+        .rec-card { background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+        .rec-img { width: 100%; height: 180px; object-fit: cover; background: #F4F4F5; }
+        .rec-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .rec-cat { font-size: 11px; font-weight: 800; color: #FA6400; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+        .rec-title { font-size: 17px; font-weight: 800; margin-bottom: 14px; color: #18181B; text-decoration: none; display: block; }
+        .rec-raised { font-size: 12px; color: #71717A; margin-bottom: 8px; }
+        .btn-pledge { display: block; text-align: center; background: #FFF7ED; color: #C2410C; text-decoration: none; padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 700; margin-top: 12px; }
+        .btn-pledge:hover { background: #FA6400; color: #FFFFFF; }
     </style>
+    <script>
+        window.addEventListener('DOMContentLoaded', function () {
+            var banner = document.getElementById('welcomeBanner');
+            if (banner) {
+                setTimeout(function () {
+                    banner.classList.add('hide-banner');
+                }, 5000);
+            }
+        });
+    </script>
 </head>
 <body>
     <form id="form1" runat="server">
-        <!-- Navigation Header -->
-        <header class="navbar">
+        <!-- Authenticated Top Navigation Bar -->
+        <nav class="navbar">
             <div class="nav-left">
-                <a href="AuthenticatedHomepage.aspx" class="brand-logo">CrowdBridge</a>
-                <div class="search-container">
-                    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input type="text" class="search-input" placeholder="Search campaigns..." />
+                <a href="AuthenticatedHomepage.aspx" class="brand">CrowdBridge</a>
+                <div class="search-box">
+                    <asp:TextBox ID="txtSearch" runat="server" CssClass="search-inp" placeholder="Search campaigns..."></asp:TextBox>
+                    <asp:Button ID="btnSearch" runat="server" Text="Go" CssClass="search-btn" OnClick="btnSearch_Click" />
                 </div>
             </div>
 
             <div class="nav-center">
-                <a href="AuthenticatedHomepage.aspx" class="nav-link active">Explore</a>
-                <a href="Impact.aspx" class="nav-link">Impact</a>
-                <span class="location-badge">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    Pune, Maharashtra
-                </span>
+                <a href="AuthenticatedHomepage.aspx" class="active">Explore</a>
+                <a href="Impact.aspx">Impact</a>
+                <span class="loc-pill">&#128205; Gujarat, India</span>
             </div>
 
             <div class="nav-right">
-                <a href="../Creator/Dashboard.aspx" class="btn-start-project">+ Start a Project</a>
-                
-                <div class="icon-badge-wrap">
-                    <button type="button" class="icon-btn" title="Notifications">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                    </button>
-                    <span class="notification-badge">3</span>
-                </div>
-
-                <button type="button" class="icon-btn" title="Saved Projects">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-                </button>
-                
-                <a href="UserProfile.aspx" class="user-profile">
-                    <asp:Label ID="lblProfileName" runat="server" Text="User"></asp:Label>
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100" class="profile-img" alt="Profile" />
+                <a href="StartProject.aspx" class="btn-start">+ Start a Project</a>
+                <a href="UserProfile.aspx" class="profile-link">
+                    <asp:Label ID="lblNavUserName" runat="server" Text="Backer"></asp:Label>
+                    <div class="avatar-circle">&#128100;</div>
                 </a>
+                <asp:LinkButton ID="btnLogout" runat="server" CssClass="btn-logout" OnClick="btnLogout_Click">Logout</asp:LinkButton>
             </div>
-        </header>
+        </nav>
 
-        <!-- Main Body Content -->
         <div class="container">
-            <!-- Welcome Banner -->
-            <div class="welcome-card">
-                <div class="welcome-text">
-                    <h1>Welcome back, <asp:Label ID="lblUserName" runat="server" Text="User"></asp:Label>!</h1>
-                    <p>You have backed 4 projects and helped raise &#x20B9;14,500 for local innovations.</p>
+            <!-- Auto-Hiding Personalized Welcome Banner -->
+            <div id="welcomeBanner" class="welcome-card">
+                <div>
+                    <h1 class="welcome-title">Welcome back, <asp:Label ID="lblWelcomeName" runat="server" Text="Backer"></asp:Label>!</h1>
+                    <p class="welcome-sub">
+                        You have backed <strong><asp:Label ID="lblBackedCount" runat="server" Text="0"></asp:Label></strong> projects and helped raise
+                        <strong>&#x20B9;<asp:Label ID="lblTotalRaised" runat="server" Text="0"></asp:Label></strong> for local innovations.
+                    </p>
                 </div>
-                <div class="pill-group">
-                    <button type="button" class="pill">Browse AgriTech</button>
-                    <button type="button" class="pill">Recommended for You</button>
-                    <button type="button" class="pill">Projects Ending Soon</button>
-                    <button type="button" class="pill active">Local to Pune</button>
+                <span style="font-size:12px; color:#A1A1AA; font-weight:600;">Signed in &bull; Verified Backer</span>
+            </div>
+
+            <!-- Persistent In-Page Filter Pills -->
+            <div class="filter-strip">
+                <div class="chip-row">
+                    <asp:Button ID="btnChipRec" runat="server" Text="Recommended for You" CssClass="chip active" OnClick="FilterChip_Click" CommandArgument="ALL" />
+                    <asp:Button ID="btnChipAgri" runat="server" Text="Browse AgriTech" CssClass="chip" OnClick="FilterChip_Click" CommandArgument="AGRI" />
+                    <asp:Button ID="btnChipEnding" runat="server" Text="Projects Ending Soon" CssClass="chip" OnClick="FilterChip_Click" CommandArgument="ENDING" />
                 </div>
+                <asp:Button ID="btnChipLocal" runat="server" Text="Local to Gujarat" CssClass="chip-local" OnClick="FilterChip_Click" CommandArgument="GUJARAT" />
             </div>
 
             <!-- Projects You Support -->
-            <div class="section-header">
-                <h2 class="section-title">Projects You Support</h2>
-                <a href="UserProfile.aspx" class="view-all-link">View All (4) &rarr;</a>
+            <div class="sec-head">
+                <h2 class="sec-title">Projects You Support</h2>
+                <asp:LinkButton ID="btnViewAllSupported" runat="server" CssClass="view-all" OnClick="btnViewAllSupported_Click">View All &rarr;</asp:LinkButton>
             </div>
 
-            <div class="supported-grid">
-                <div class="supported-card">
-                    <asp:Image ID="imgSupported1" runat="server" ImageUrl="~/Images/1.jpg" CssClass="supported-img" AlternateText="Urban Oasis Hydroponics" />
-                    <div class="supported-body">
-                        <div>
-                            <div class="card-top">
-                                <span class="card-title-text">Urban Oasis Hydroponics</span>
-                                <span class="badge-funded">125% Funded</span>
+            <div class="sup-grid">
+                <asp:Repeater ID="rptSupportedProjects" runat="server">
+                    <ItemTemplate>
+                        <div class="sup-card">
+                            <img src='../<%# Eval("ImageUrl").ToString().TrimStart('/') %>' class="sup-img" alt="Campaign" />
+                            <div class="sup-body">
+                                <div class="sup-top">
+                                    <div class="sup-title"><%# Eval("Title") %></div>
+                                    <span class="badge-green"><%# Eval("PercentFunded") %>% Funded</span>
+                                </div>
+                                <div class="sup-status">Status: <%# Eval("Status") %> &bull; &#x20B9;<%# Convert.ToDecimal(Eval("PledgedAmount")).ToString("N0") %> pledged</div>
+                                <div class="bar-bg">
+                                    <div class="bar-fill" <%# "style='width:" + Eval("BarWidth") + "%;'" %>></div>
+                                </div>
+                                <a href='ProjectDetails.aspx?id=<%# Eval("ProjectID") %>&tab=updates' class="btn-update">View Recent Update</a>
                             </div>
-                            <div class="card-status-text">Status: 15 Days Left</div>
-                            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 100%;"></div></div>
                         </div>
-                        <a href="ProjectDetails.aspx?id=1" class="btn-update-action">View Recent Update</a>
-                    </div>
-                </div>
+                    </ItemTemplate>
+                </asp:Repeater>
+            </div>
 
-                <div class="supported-card">
-                    <asp:Image ID="imgSupported2" runat="server" ImageUrl="~/Images/8.jpg" CssClass="supported-img" AlternateText="Solar Cold Storage" />
-                    <div class="supported-body">
-                        <div>
-                            <div class="card-top">
-                                <span class="card-title-text">Solar Cold Storage</span>
-                                <span class="badge-normal">85% Funded</span>
+            <!-- Filtered / Recommended Campaigns Section -->
+            <div class="sec-head">
+                <h2 class="sec-title"><asp:Label ID="lblFeedHeading" runat="server" Text="Recommended Campaigns Based on Your Interests"></asp:Label></h2>
+                <asp:Button ID="btnExploreAll" runat="server" Text="Show All Campaigns &rarr;" CssClass="view-all" OnClick="btnExploreAll_Click" />
+            </div>
+
+            <div class="rec-grid">
+                <asp:Repeater ID="rptRecommendedProjects" runat="server">
+                    <ItemTemplate>
+                        <div class="rec-card">
+                            <img src='../<%# Eval("ImageUrl").ToString().TrimStart('/') %>' class="rec-img" alt="Campaign" />
+                            <div class="rec-body">
+                                <div>
+                                    <div class="rec-cat"><%# Eval("CategoryName") %> &bull; <%# Eval("Location") %></div>
+                                    <a href='ProjectDetails.aspx?id=<%# Eval("ProjectID") %>' class="rec-title"><%# Eval("Title") %></a>
+                                </div>
+                                <div>
+                                    <div class="rec-raised">
+                                        Raised <strong>&#x20B9;<%# Convert.ToDecimal(Eval("RaisedAmount")).ToString("N0") %></strong> of &#x20B9;<%# Convert.ToDecimal(Eval("TargetAmount")).ToString("N0") %>
+                                    </div>
+                                    <div class="bar-bg" style="margin-bottom:0;">
+                                        <div class="bar-fill" <%# "style='width:" + Eval("BarWidth") + "%;'" %>></div>
+                                    </div>
+                                    <a href='PledgeModal.aspx?id=<%# Eval("ProjectID") %>' class="btn-pledge">Back This Project &rarr;</a>
+                                </div>
                             </div>
-                            <div class="card-status-text status-urgent">Status: 8 Days Left (Urgent)</div>
-                            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 85%;"></div></div>
                         </div>
-                        <a href="ProjectDetails.aspx?id=8" class="btn-update-action">View Recent Update</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Recommended Campaigns -->
-            <div class="section-header">
-                <h2 class="section-title">Recommended Campaigns Based on Your Interests</h2>
-            </div>
-
-            <div class="recommended-grid">
-                <div class="campaign-card">
-                    <asp:Image ID="imgRec1" runat="server" ImageUrl="~/Images/6.jpg" CssClass="campaign-img" AlternateText="Smart Irrigation Sensors" />
-                    <div class="campaign-content">
-                        <div>
-                            <div class="campaign-meta">AGRITECH &bull; NASHIK</div>
-                            <div class="campaign-title-text">Smart Irrigation Sensors</div>
-                        </div>
-                        <div>
-                            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 90%;"></div></div>
-                            <div class="campaign-raised">Raised &#x20B9;4.5L of &#x20B9;5.0L</div>
-                            <a href="ProjectDetails.aspx" class="btn-view-details">View Details</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="campaign-card">
-                    <asp:Image ID="imgRec2" runat="server" ImageUrl="~/Images/7.jpg" CssClass="campaign-img" AlternateText="Eco Straws from Coconut Leaves" />
-                    <div class="campaign-content">
-                        <div>
-                            <div class="campaign-meta">CLEANTECH &bull; KERALA</div>
-                            <div class="campaign-title-text">Eco Straws from Coconut Leaves</div>
-                        </div>
-                        <div>
-                            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 73%;"></div></div>
-                            <div class="campaign-raised">Raised &#x20B9;2.2L of &#x20B9;3.0L</div>
-                            <a href="ProjectDetails.aspx?id=7" class="btn-view-details">View Details</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="campaign-card">
-                    <asp:Image ID="imgRec3" runat="server" ImageUrl="~/Images/3.jpg" CssClass="campaign-img" AlternateText="Handmade Pottery Collective" />
-                    <div class="campaign-content">
-                        <div>
-                            <div class="campaign-meta">ARTISANS &bull; JAIPUR</div>
-                            <div class="campaign-title-text">Handmade Pottery Collective</div>
-                        </div>
-                        <div>
-                            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 90%;"></div></div>
-                            <div class="campaign-raised">Raised &#x20B9;1.8L of &#x20B9;2.0L</div>
-                            <a href="ProjectDetails.aspx?id=3" class="btn-view-details">View Details</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Community Impact -->
-            <div class="impact-section">
-                <h2 class="impact-title">Your Collective Community Impact in 2026</h2>
-                <div class="impact-stats-grid">
-                    <div>
-                        <div class="stat-value">12,400+</div>
-                        <div class="stat-label">Total Backers</div>
-                    </div>
-                    <div>
-                        <div class="stat-value">&#x20B9;4.8 Cr</div>
-                        <div class="stat-label">Funds Raised</div>
-                    </div>
-                    <div>
-                        <div class="stat-value">185</div>
-                        <div class="stat-label">Local Jobs Created</div>
-                    </div>
-                </div>
+                    </ItemTemplate>
+                </asp:Repeater>
             </div>
         </div>
-
-        <!-- Footer -->
-        <footer class="footer">
-            <div>
-                <span class="footer-brand">CrowdBridge</span> &nbsp;&bull;&nbsp; &copy; 2026 CrowdBridge. Built for impact.
-            </div>
-            <div class="footer-links">
-                <a href="#" class="footer-link">Help Center</a>
-                <a href="#" class="footer-link">Creator Knowledge Base</a>
-                <a href="#" class="footer-link">Contact</a>
-                <asp:LinkButton ID="btnSignOut" runat="server" CssClass="footer-link" OnClick="btnSignOut_Click">Sign Out</asp:LinkButton>
-            </div>
-        </footer>
     </form>
 </body>
 </html>
