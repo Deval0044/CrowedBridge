@@ -52,7 +52,7 @@ namespace CrowedBridge.Home
                 {
                     Session["AdminID"] = uid;
                     Session["UserRole"] = "Admin";
-                    Response.Redirect("../Admin/Dashboard.aspx", false);
+                    Response.Redirect("../Admin/AdminDashbord.aspx", false);
                     Context.ApplicationInstance.CompleteRequest();
                 }
                 else if (roleId == 2)

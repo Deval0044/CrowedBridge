@@ -48,7 +48,7 @@
             <div class="list-card">
                 <div class="list-head">
                     <span>Pending Verification</span>
-                    <span class="badge-cnt"><asp:Label ID="lblPendingCount" runat="server" Text="3"></asp:Label></span>
+                    <span class="badge-cnt"><asp:Label ID="lblPendingBadge" runat="server" Text="0"></asp:Label></span>
                 </div>
                 <asp:Repeater ID="rptCreators" runat="server" OnItemCommand="rptCreators_ItemCommand">
                     <ItemTemplate>
@@ -58,25 +58,25 @@
                                 <span style="font-size:11px; color:#FA6400; font-weight:700;">&#9202; Urgent</span>
                             </div>
                             <div style="font-size:12px; color:#71717A; margin-top:3px;"><%# Eval("Email") %></div>
-                            <div><span class="tag">Aadhaar</span><span class="tag">PAN</span></div>
+                            <div><span class="tag">ID Doc</span><span class="tag">PAN</span></div>
                         </asp:LinkButton>
                     </ItemTemplate>
                 </asp:Repeater>
             </div>
 
             <div class="detail-card">
-                <asp:Label ID="lblStatusMsg" runat="server" ForeColor="#059669" Font-Bold="true" Font-Size="13px"></asp:Label>
+                <asp:Label ID="lblKycMsg" runat="server" ForeColor="#059669" Font-Bold="true" Font-Size="13px"></asp:Label>
                 <div class="detail-top">
                     <div>
-                        <h2 style="font-size:22px; font-weight:800;"><asp:Label ID="lblSelName" runat="server" Text="Ravi Kumar"></asp:Label></h2>
+                        <h2 style="font-size:22px; font-weight:800;"><asp:Label ID="lblCreatorName" runat="server" Text="No Applicant Selected"></asp:Label></h2>
                         <div style="font-size:13px; color:#71717A; margin-top:4px;">
-                            &#9993; <asp:Label ID="lblSelEmail" runat="server" Text="ravi.kumar@example.com"></asp:Label> &nbsp;&bull;&nbsp;
-                            &#128222; <asp:Label ID="lblSelMobile" runat="server" Text="+91 98765 43210"></asp:Label>
+                            &#9993; <asp:Label ID="lblCreatorEmail" runat="server"></asp:Label> &nbsp;&bull;&nbsp;
+                            &#128222; <asp:Label ID="lblCreatorPhone" runat="server"></asp:Label>
                         </div>
                     </div>
                     <div>
-                        <asp:Button ID="btnReject" runat="server" Text="&#10005; Reject" CssClass="btn-rej" OnClick="btnReject_Click" />
-                        <asp:Button ID="btnApprove" runat="server" Text="&#10003; Approve" CssClass="btn-app" OnClick="btnApprove_Click" />
+                        <asp:Button ID="btnRejectKyc" runat="server" Text="&#10005; Reject" CssClass="btn-rej" OnClick="btnRejectKyc_Click" />
+                        <asp:Button ID="btnApproveKyc" runat="server" Text="&#10003; Approve" CssClass="btn-app" OnClick="btnApproveKyc_Click" />
                     </div>
                 </div>
 
@@ -84,27 +84,27 @@
                     <div>
                         <div style="font-size:11px; font-weight:800; color:#71717A; margin-bottom:10px;">IDENTITY DOCUMENTS</div>
                         <div class="sub-box">
-                            <strong style="font-size:13px;">Aadhaar Card (Front &amp; Back)</strong>
+                            <strong style="font-size:13px;">National ID Card (Front &amp; Back)</strong>
                             <img src="../Images/1.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px; margin:10px 0;" />
-                            <div style="display:flex; justify-content:space-between; font-size:12px;"><span>Aadhaar No:</span><strong>XXXX XXXX 1234</strong></div>
+                            <div style="display:flex; justify-content:space-between; font-size:12px;"><span>ID No:</span><strong><asp:Label ID="lblAadhaar" runat="server" Text="[ID Redacted]"></asp:Label></strong></div>
                         </div>
                         <div class="sub-box">
                             <strong style="font-size:13px;">PAN Card</strong>
-                            <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:10px;"><span>PAN No:</span><strong>ABCDE1234F</strong></div>
+                            <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:10px;"><span>PAN No:</span><strong><asp:Label ID="lblPan" runat="server"></asp:Label></strong></div>
                         </div>
                     </div>
 
                     <div>
                         <div style="font-size:11px; font-weight:800; color:#71717A; margin-bottom:10px;">FINANCIAL DETAILS</div>
                         <div class="sub-box">
-                            <div class="fin-row"><span>Bank Name</span><strong>State Bank of India</strong></div>
-                            <div class="fin-row"><span>Account No</span><strong>XXXX XXXX 9876</strong></div>
-                            <div class="fin-row" style="border:none;"><span>IFSC Code</span><strong>SBIN0001234 &#10003;</strong></div>
+                            <div class="fin-row"><span>Bank Name</span><strong><asp:Label ID="lblBankName" runat="server"></asp:Label></strong></div>
+                            <div class="fin-row"><span>Account No</span><strong><asp:Label ID="lblAccountNo" runat="server"></asp:Label></strong></div>
+                            <div class="fin-row" style="border:none;"><span>IFSC Code</span><strong><asp:Label ID="lblIfsc" runat="server"></asp:Label> &#10003;</strong></div>
                         </div>
                         <div style="font-size:11px; font-weight:800; color:#71717A; margin-bottom:10px;">EXTRACTED ADDRESS</div>
                         <div class="sub-box">
-                            <div style="font-size:13px; line-height:1.5;">142, Orchid Apartments, MG Road, Indiranagar, Bengaluru, Karnataka - 560038</div>
-                            <div class="addr-ok">&#10003; Address matches Aadhaar records</div>
+                            <div style="font-size:13px; line-height:1.5;"><asp:Label ID="lblAddress" runat="server"></asp:Label></div>
+                            <div class="addr-ok">&#10003; Address matches ID records</div>
                         </div>
                     </div>
                 </div>

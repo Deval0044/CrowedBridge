@@ -13,7 +13,6 @@ namespace CrowedBridge.Admin
     {
         protected global::System.Web.UI.HtmlControls.HtmlForm form1;
         protected global::System.Web.UI.WebControls.TextBox txtSearchCreator;
-        protected global::System.Web.UI.WebControls.Button btnSearchCreator;
         protected global::System.Web.UI.WebControls.Label lblPendingBadge;
         protected global::System.Web.UI.WebControls.Repeater rptCreators;
         protected global::System.Web.UI.WebControls.Label lblKycMsg;
